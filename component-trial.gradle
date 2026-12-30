@@ -17,7 +17,7 @@ beforeProject { host ->
                 from(pins) { into "assets" }
                 from(assets) {
                     into "assets"
-                    exclude "kit.xz", "kit.id", "compiler.bin"
+                    exclude "kit.xz", "kit.id"
                 }
                 from(libraries) {
                     into "jniLibs"

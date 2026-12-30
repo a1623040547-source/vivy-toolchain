@@ -24,3 +24,4 @@ adb shell am instrument -w app.vivy.components.test/trial.ComponentTrial |tee re
 grep -q '^INSTRUMENTATION_CODE: -1' result.log
 grep -q 'dexBytes=' result.log
 grep -q 'resourceBytes=' result.log
+grep -q 'packedBytes=' result.log

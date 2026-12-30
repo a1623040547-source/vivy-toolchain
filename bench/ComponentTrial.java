@@ -7,6 +7,7 @@ import java.io.File;
 import java.lang.reflect.*;
 import java.nio.file.Files;
 import java.util.*;
+import java.util.zip.ZipFile;
 
 public final class ComponentTrial extends Instrumentation {
     public void onCreate(Bundle args) { super.onCreate(args); start(); }
@@ -54,6 +55,34 @@ public final class ComponentTrial extends Instrumentation {
             byte[] dex = Files.readAllBytes(new File(out,"classes.dex").toPath());
             if(dex.length<112 || !new String(dex,"ISO-8859-1").contains("LProgram;"))throw new Exception("Unexpected DEX");
             data.putInt("dexBytes",dex.length);
+            File host = new File(ctx.getApplicationInfo().sourceDir);
+            try (ZipFile parent = new ZipFile(host)) {
+                if (parent.getEntry("assets/compiler.bin") != null) {
+                    File manifest = new File(job,"AndroidManifest.xml");
+                    Files.write(manifest.toPath(),"<manifest package='app.vivy.trial'><application/></manifest>".getBytes("UTF-8"));
+                    File assets = new File(job,"assets");
+                    if (!assets.mkdir()) throw new Exception("Cannot create assets");
+                    Files.write(new File(assets,"source.json").toPath(),"{}".getBytes("UTF-8"));
+                    File linked = new File(job,"linked.apk"), packed = new File(job,"packed.apk");
+                    run(engine,e,"run",new Class<?>[]{List.class},Arrays.asList(new File(dir,"libaapt2.so").getPath(),
+                        "link","--manifest",manifest.getPath(),"-I",sdk,"-A",assets.getPath(),"-o",linked.getPath(),"resources.zip"));
+                    run(loader.loadClass("app.vivy.android.PersonalPackage"),null,"pack",
+                        new Class<?>[]{File.class,File.class,File.class,File.class,File.class},
+                        host,linked,out,new File(sdk).getParentFile().getParentFile(),packed);
+                    Class<?> contract = loader.loadClass("app.vivy.android.ProductContract");
+                    try (ZipFile apk = new ZipFile(packed)) {
+                        run(contract,null,"verifyPayload",new Class<?>[]{ZipFile.class,ZipFile.class},apk,parent);
+                        if (apk.getEntry("assets/components.properties")==null) throw new Exception("Lost component manifest");
+                        try {
+                            run(contract,null,"verifyPayload",new Class<?>[]{ZipFile.class},apk);
+                            throw new Exception("Accepted untrusted component manifest");
+                        } catch (InvocationTargetException rejected) {
+                            if (!(rejected.getCause() instanceof java.io.IOException)) throw rejected;
+                        }
+                    }
+                    data.putLong("packedBytes",packed.length());
+                }
+            }
             finish(-1,data);
         } catch(Throwable ex) {
             while(ex.getCause()!=null)ex=ex.getCause();
