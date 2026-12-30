@@ -14,7 +14,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
-from verify_probe import BUILDER, HOST, RUNTIME, identity
+from verify_probe import ABI, BUILDER, HOST, RUNTIME, identity
 
 NOTICES = {"assets/COMPONENTS.txt", "assets/NOTICE-AAPT2.txt",
            "assets/CODEX-NOTICES.txt", "assets/GIT-COPYING.txt"}
@@ -65,7 +65,21 @@ def previous_pair(folder):
     return pins
 
 
-def build(source, name, files, key, folder, version):
+def runtime_assets(source, archive):
+    """Keep the reviewed notices and corresponding source bound to one runtime."""
+    with source.open(ABI + "libvivycore.so") as binary:
+        if digest(binary) != "820922ad84724700f32d1b4ae78722aab73de987ba5e80f7187c8e02029f5f6f":
+            raise ValueError("Review notices for the new Android runtime")
+    data = archive.read_bytes()
+    if hashlib.sha256(data).hexdigest() != "d1676ac33a82c5903ffede68ce73c9d924666aa8a102bb649a8fb926a7a61ce1":
+        raise ValueError("Unexpected nucleo source archive")
+    notices = Path(__file__).with_name("RUNTIME-NOTICES.txt").read_bytes()
+    if hashlib.sha256(notices).hexdigest() != "de863c99c0791e7330f4a2aedf0ad53f1f2440085eafea98eb7d19cd9852738c":
+        raise ValueError("Review the changed runtime notices")
+    return {"assets/nucleo-source.tar.gz": data, "assets/RUNTIME-NOTICES.txt": notices}
+
+
+def build(source, name, files, key, folder, version, extra):
     package = package_id(name, version)
     manifest = folder / "AndroidManifest.xml"
     manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -78,6 +92,8 @@ def build(source, name, files, key, folder, version):
     raw, aligned, signed = (folder / f"{name}{suffix}.apk" for suffix in ("-raw", "-aligned", ""))
     subprocess.run(["aapt2", "link", "-I", sdk, "--manifest", manifest, "-o", raw], check=True)
     with ZipFile(raw, "a") as apk:
+        for path, data in extra.items():
+            apk.writestr(ZipInfo(path), data)
         for path in sorted(files):
             info = ZipInfo(path)
             info.compress_type = source.getinfo(path).compress_type
@@ -91,11 +107,14 @@ def build(source, name, files, key, folder, version):
     return signed
 
 
-def check_contents(source, signed, files):
+def check_contents(source, signed, files, extra):
     with ZipFile(signed) as apk:
         entries = set(apk.namelist())
-        if len(entries) != len(apk.namelist()) or entries != files | {"AndroidManifest.xml", "resources.arsc"}:
+        if len(entries) != len(apk.namelist()) or entries != files | set(extra) | {"AndroidManifest.xml", "resources.arsc"}:
             raise ValueError(f"Unexpected archive entries: {entries - files}")
+        for path, data in extra.items():
+            if apk.read(path) != data:
+                raise ValueError("Supplement mismatch: " + path)
         for path in files:
             with source.open(path) as src, apk.open(path) as dst:
                 if not apk.getinfo(path).file_size or digest(src) != digest(dst):
@@ -108,6 +127,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--identity", required=True, type=Path)
     parser.add_argument("--sha256", required=True)
+    parser.add_argument("--nucleo-source", type=Path, required=True)
     parser.add_argument("--previous", type=Path)
     for name in COMPONENTS:
         parser.add_argument(f"--{name}-version", type=int, choices=(1, 2), default=1)
@@ -128,19 +148,23 @@ def main():
     with TemporaryDirectory(dir=args.output) as tmp, ZipFile(args.host) as source:
         if len(source.namelist()) != len(set(source.namelist())):
             raise ValueError("Duplicate host entries")
+        supplement = runtime_assets(source, args.nucleo_source)
+        if old:
+            check_contents(source, args.previous / "runtime.apk", NOTICES | RUNTIME, supplement)
         folder = Path(tmp)
         current = {}
         for name, version in versions.items():
+            extra = supplement if name == "runtime" else {}
             files = COMPONENTS[name] | NOTICES
             apk = folder / (name + ".apk")
             if old and version == 1:
                 shutil.copyfile(args.previous / apk.name, apk)
             else:
-                build(source, name, files, args.identity, folder, version)
+                build(source, name, files, args.identity, folder, version, extra)
             current[name] = verified_digest(apk, name, version)
             if old and version == 1 and current[name] != old[name]:
                 raise ValueError("Previous component changed during copy")
-            check_contents(source, apk, files)
+            check_contents(source, apk, files, extra)
         manifest = folder / "components.properties"
         manifest.write_text(properties(versions, current, old), encoding="ascii")
         # Publish the manifest last and never replace an existing APK or pin.

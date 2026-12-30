@@ -47,7 +47,27 @@ class ProviderTests(unittest.TestCase):
 
     def test_no_overwrite(self):
         with patch("sys.argv", ["providers.py", "host", str(self.folder), "--identity", "key",
-                                "--sha256", "unused", "--builder-version", "2"]):
+                                "--nucleo-source", "archive", "--sha256", "unused", "--builder-version", "2"]):
             with self.assertRaises(FileExistsError):
                 p.main()
         self.assertEqual((self.folder / "builder.apk").read_bytes(), b"builder")
+
+    def test_reject_wrong_runtime_and_source(self):
+        host = self.folder / "host.zip"
+        with p.ZipFile(host, "w") as z:
+            z.writestr(p.ABI + "libvivycore.so", b"other")
+        with p.ZipFile(host) as z:
+            with self.assertRaisesRegex(ValueError, "new Android runtime"):
+                p.runtime_assets(z, self.manifest)
+            with patch("providers.digest", return_value="820922ad84724700f32d1b4ae78722aab73de987ba5e80f7187c8e02029f5f6f"):
+                with self.assertRaisesRegex(ValueError, "source archive"):
+                    p.runtime_assets(z, self.manifest)
+
+    def test_signed_payload_requires_exact_supplement(self):
+        path = self.folder / "trial.zip"
+        with p.ZipFile(path, "w") as z:
+            for entry in ("AndroidManifest.xml", "resources.arsc", "assets/source"):
+                z.writestr(entry, b"data")
+        p.check_contents(None, path, set(), {"assets/source": b"data"})
+        with self.assertRaisesRegex(ValueError, "Supplement mismatch"):
+            p.check_contents(None, path, set(), {"assets/source": b"wrong"})

@@ -44,11 +44,17 @@ Use a clean checkout with both submodules and the same prepared official build i
 
 Keep this experiment local. **Do not install or distribute the probe.** The suffix distinguishes it from a host update, but manifest authorities are shared. Startup without components, download size, installation, offline use, IPC, recovery and self-update require a functional provider implementation and separate device tests.
 
+## Runtime source and notices
+
+Use the [unmodified nucleo archive](https://codeload.github.com/helix-editor/nucleo/tar.gz/4253de9faabb4e5c6d81d946a5e35a90f87347ee) from the Android port build cache as ARCHIVE. The runtime APK includes that entire source archive and RUNTIME-NOTICES.txt under assets. Open the APK as ZIP to retrieve both. Original licenses govern these materials. Older trials without the supplement cannot be reused as a verified runtime.
+
+The supplement covers the five Git sources and additional registry notices for the pinned ELF. See registry-review.tsv for the 75 crates missing package headings in the original notice bundle. MIT-text records a pinned upstream license. Apache-option-check-NOTICE still requires checking attribution files. Unresolved entries require source evidence or verified exclusion from distributed code. Development trials only. Do not publish binaries until these checks are complete.
+
 ## Installed component trial
 
 Use a disposable arm64 emulator with synthetic data only. Unlike the sizing probe, this build replaces the development app. Never distribute it. Use the Android SDK build tools on PATH.
 
-1. Run `python3 providers.py FULL_APK V1 --sha256 TRUSTED_SHA256 --identity PUBLIC_DEV_P12`. Repeat into V2 with `--builder-version 2 --runtime-version 2 --previous V1`. Use the same verified full APK for both.
+1. Run `python3 providers.py FULL_APK V1 --sha256 TRUSTED_SHA256 --identity PUBLIC_DEV_P12 --nucleo-source ARCHIVE`. Repeat into V2 with `--builder-version 2 --runtime-version 2 --previous V1`. Use the same verified full APK for both.
 2. Build the Vivy experiment/component1218 branch with `-I /absolute/path/to/component-trial.gradle`, VIVY_COMPONENT_PINS pointing at V2/components.properties and a dedicated VIVY_OUT ending in /component-trial. Install the signed trial and the two V1 APKs on LocalOnly5758.
 3. Run `bash bench/run.sh PUBLIC_DEV_P12 ABSOLUTE_SCRATCH_DIR` after each change. Install runtime V2, then builder V2. Remove only those test V2 packages in the same order. Check the selected paths and unchanged host digest.
 
