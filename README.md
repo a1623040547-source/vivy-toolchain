@@ -43,3 +43,13 @@ Give the Agent a dedicated local Git checkout with separate candidate worktrees.
 Use a clean checkout with both submodules and the same prepared official build inputs as the full build. Set `VIVY_OUT` to a fresh absolute path ending in `/host-size-probe`. Keep `VIVY_CODE=1216`. Add `-I /absolute/path/to/size-probe.gradle` to the normal Gradle `assembleRelease` invocation. With Android Build Tools on PATH, run `python3 verify_probe.py FULL.apk PROBE.apk`. The comparison checks both package IDs, signing certificates, version, ZIP integrity, exact entry removals, retained inputs and the 30 MB ceiling.
 
 Keep this experiment local. **Do not install or distribute the probe.** The suffix distinguishes it from a host update, but manifest authorities are shared. Startup without components, download size, installation, offline use, IPC, recovery and self-update require a functional provider implementation and separate device tests.
+
+## Installed component trial
+
+Use a disposable arm64 emulator with synthetic data only. Unlike the sizing probe, this build replaces the development app. Never distribute it. Use the Android SDK build tools on PATH.
+
+1. Run `python3 providers.py FULL_APK V1 --sha256 TRUSTED_SHA256 --identity PUBLIC_DEV_P12`. Repeat into V2 with `--builder-version 2 --runtime-version 2 --previous V1`. Use the same verified full APK for both.
+2. Build the Vivy experiment/component1218 branch with `-I /absolute/path/to/component-trial.gradle`, VIVY_COMPONENT_PINS pointing at V2/components.properties and a dedicated VIVY_OUT ending in /component-trial. Install the signed trial and the two V1 APKs on LocalOnly5758.
+3. Run `bash bench/run.sh PUBLIC_DEV_P12 ABSOLUTE_SCRATCH_DIR` after each change. Install runtime V2, then builder V2. Remove only those test V2 packages in the same order. Check the selected paths and unchanged host digest.
+
+Android 37 trial 1219 (11,098,550 bytes) produced 420 bytes of compiled resources and 672 bytes of DEX at each pairing. V1 installers totalled 128,931,032 bytes separately. Both revisions contain identical payloads. The check exercises compilation and identifies the runtime path. It does not execute the generated DEX. Native processes inherit host access. Public development keys, manual provisioning and package removal are for laboratory testing only. Distribution rights, trusted production delivery and host self-updates are separate release requirements.
