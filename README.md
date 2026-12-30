@@ -1,0 +1,37 @@
+# vivy-toolchain
+
+Feasibility baseline for two independently released Android components in one repository. No installable providers yet.
+
+## Reproduce
+
+Run `python3 measure.py Vivy-1.0.0-1197.apk` with Python 3.9+ on a trusted local APK. Compare [1197.json](1197.json) and the APK hash. [Host baseline](https://github.com/a1623040547-source/Vivy/tree/6268fddff513774651a7500184a44e8e75f421ea) targets API 36, minimum 28, arm64-v8a.
+
+| Measurement | Bytes |
+| --- | ---: |
+| Signed APK including container overhead | 139,674,042 |
+| Compiler group including signing support | 71,362,475 |
+| Android Codex executable | 57,821,696 |
+| Arithmetic remainder only | 10,489,871 |
+
+The remainder includes existing ZIP overhead and Git. It excludes future bootstrap and IPC code. Signing support may need to stay in the host. Measure a real signed build before reporting savings.
+
+## Dependencies
+
+- **Builder.** `services/mobile-builder/package.py` assembles the SDK inputs. LocalBuild → CompileService → Engine uses AAPT2, Java 17, Kotlin and D8. Keep DeviceSigner, private keys and PackageInstaller in Vivy. PersonalPackage currently copies the kit and executables. Update its packaging contract together with ProductContract and SelfUpdateTest before removing either payload.
+- **Runtime.** NativeCodex starts an executable over stdio, uses a sibling Git binary and requires working files, HOME and tool callbacks. The Android port pins [Codex f8cc658](https://github.com/openai/codex/tree/f8cc658d4616a071489aa0d2d67a04b57cb20412). Another package has its own UID. Test scoped project snapshots, revision-checked edits, Git and streamed tool events across IPC. Keep credentials and provider requests in the host.
+- **Bootstrap limits.** Phone self-build copies these inputs. The filename probe found neither Cargo nor rustc nor Clang. The current port requires locked Rust dependencies, the Android target, NDK and CMake. The kit needs a JDK, SDK tools and packaging inputs. Separately test rebuilding each from source on Android. Until proven, report the missing build target and allow verified external builds from the same revision.
+
+## Proposed lifecycle
+
+Use separate builder and runtime tags, signed APKs and release manifests on GitHub Releases. Pin each component's package, signer, digest, source revision, SDK range, ABI, protocol range and capabilities. Check license and provenance before publishing. Retain Codex Apache notices and dependency licenses. Verify Termux OpenJDK sources, patches and Classpath Exception obligations, AAPT2 dependencies, Kotlin, XZ and SDK redistribution terms including derived android.jar and D8. Obtain restricted inputs directly from official sources where permitted.
+
+Open Vivy without either provider. At first chat, offer runtime preparation and retain the draft. Resolve the builder for compilation and previews using AAPT2. Include the JRE launcher libjrun.so with the builder. A host coordinator downloads known assets, resumes only matching versions, verifies identity and requests Android installation. Expose progress, cancellation and recoverable errors. Use signed, caller-verified Binder services with scoped file descriptors. Never execute downloaded files in writable directories.
+
+Give the Agent a dedicated local Git checkout with separate candidate worktrees. Pin active jobs to a component pair and project revision. Build changes against the last known good providers. Stage candidates under distinct installable slot identities so Android cannot replace the running package. Keep caches separate by component, slot, version and ABI. Require a compatible handshake and a smoke test before explicit activation. Persist the switch and task checkpoints atomically. Drain existing jobs on their pinned slot. Roll back new jobs by switching the pointer, without APK downgrade or replaying uncertain effects. Host updates ship neither component.
+
+## Acceptance experiments
+
+1. Start without providers, prepare a first chat, cancel or interrupt download, resume, then reopen offline. Reject bad signer, digest, ABI or protocol before activation.
+2. Compare one fixed project across builders, including resources, Git changes, signing identity, install and launch. Compare one conversation across runtimes including cancellation, callbacks and persisted task ownership.
+3. Upgrade each slot independently during active work. Interrupt activation and restore the prior selection. Verify host self-update excludes both components. Record signed sizes, installed storage, memory and cold/warm latency.
+4. Attempt locked builds of the runtime and builder inputs separately on an isolated phone. Record missing dependencies and the first failed step. A successful host build alone proves neither.

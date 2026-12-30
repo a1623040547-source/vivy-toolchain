@@ -1,0 +1,35 @@
+{
+  "apk_bytes": 139674042,
+  "sha256": "0020ba822c4d1d5a287b5d64fb814c9ba376f997fc62d3e8082c3b7c125eff41",
+  "abis": [
+    "arm64-v8a"
+  ],
+  "compiler": {
+    "assets/kit.xz": 69148200,
+    "assets/kit.id": 50,
+    "assets/compiler.bin": 223591,
+    "assets/apksig.jar": 463495,
+    "assets/xz.jar": 99833,
+    "lib/arm64-v8a/libaapt2.so": 1425616,
+    "lib/arm64-v8a/libjrun.so": 1690
+  },
+  "compiler_bytes": 71362475,
+  "kit_entry_bytes": 390045344,
+  "runtime": {
+    "lib/arm64-v8a/libvivycore.so": 57821696
+  },
+  "runtime_bytes": 57821696,
+  "residual_estimate_bytes": 10489871,
+  "filename_probe": {
+    "d8.jar": true,
+    "android.jar": true,
+    "cargo": false,
+    "rustc": false,
+    "clang": false,
+    "cmake": false,
+    "libgit.so": true,
+    "jlink": false,
+    "python3": false,
+    "llvm-ar": false
+  }
+}
