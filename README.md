@@ -1,6 +1,6 @@
 # vivy-toolchain
 
-Feasibility baseline for two independently released Android components in one repository. No installable providers yet.
+Feasibility baseline for two independently released Android components in one repository. Local trials only. No public component APKs.
 
 ## Reproduce
 
@@ -55,3 +55,9 @@ Use a disposable arm64 emulator with synthetic data only. Unlike the sizing prob
 Android 37 trial 1219 (11,098,550 bytes) produced 420 bytes of compiled resources and 672 bytes of DEX at each pairing. V1 installers totalled 128,931,032 bytes separately. Both revisions contain identical payloads. The check exercises compilation and identifies the runtime path. It does not execute the generated DEX. Native processes inherit host access. Public development keys, manual provisioning and package removal are for laboratory testing only. Distribution rights, trusted production delivery and host self-updates are separate release requirements.
 
 Trial 1220 retains compiler.bin for host packaging. The signed shell measures 11,323,163 bytes. The bench now requires a packedBytes result. It links synthetic resources and packages a test class, the kit runtime and a placeholder source manifest using the installed host. It verifies that the component pins are inherited and rejects the same package without the installed reference. The 10,186,508-byte unsigned fixture is not a self-built Vivy release.
+
+## Cache contract
+
+Call `ComponentCache.prepare(role, revision, bytes, sha256)` from a worker with a private cache directory and a host-trusted pin. This trial uses one process. Use a unique, immutable release per revision. The proposed release names are `builder-vN/builder.apk` and `runtime-vN/runtime.apk`. The cache resumes a partial file or restarts on HTTP 200. It rechecks length and digest before offline reuse. Only the verified cache path is returned. Installer consent, package identity checks, health checks and activation remain outside the cache.
+
+Run `javac --release 11 -d OUT delivery/*.java` then `java -cp OUT app.vivy.components.ComponentCacheTest`. The Android bench runs the same fixtures. They inject HTTP responses locally and never contact GitHub. This code is not yet wired into a production host.

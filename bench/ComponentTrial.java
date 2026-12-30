@@ -22,6 +22,8 @@ public final class ComponentTrial extends Instrumentation {
         Bundle data = new Bundle();
         try {
             Context ctx = getTargetContext();
+            app.vivy.components.ComponentCacheTest.main(new String[]{ctx.getCacheDir().getAbsolutePath()});
+            data.putString("cacheChecks","passed");
             ClassLoader loader = ctx.getClassLoader();
             Class<?> inputs = loader.loadClass("app.vivy.android.ComponentInputs");
             File runtime = (File) run(inputs,null,"runtime",new Class<?>[]{Context.class},ctx);

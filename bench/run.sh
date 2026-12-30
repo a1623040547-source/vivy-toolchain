@@ -12,9 +12,9 @@ cat > "$work/AndroidManifest.xml" <<'MANIFEST'
 <instrumentation android:name="trial.ComponentTrial" android:targetPackage="app.vivy.android.dev"/>
 </manifest>
 MANIFEST
-javac --release 11 -cp "$sdk" -d "$work" bench/ComponentTrial.java
+javac --release 11 -cp "$sdk" -d "$work" bench/ComponentTrial.java delivery/*.java
 cd "$work"
-d8 --min-api 28 --lib "$sdk" --output . trial/ComponentTrial.class
+d8 --min-api 28 --lib "$sdk" --output . trial/ComponentTrial.class app/vivy/components/*.class
 aapt2 link -I "$sdk" --manifest AndroidManifest.xml -o raw.apk
 zip -q raw.apk classes.dex
 zipalign -f 4 raw.apk aligned.apk
@@ -25,3 +25,4 @@ grep -q '^INSTRUMENTATION_CODE: -1' result.log
 grep -q 'dexBytes=' result.log
 grep -q 'resourceBytes=' result.log
 grep -q 'packedBytes=' result.log
+grep -q 'cacheChecks=passed' result.log
