@@ -1,0 +1,9 @@
+{
+  "build": "1216",
+  "full_bytes": 139717282,
+  "probe_bytes": 11095740,
+  "full_sha256": "fee7703fc1fea3e44c840edaa411580678e9f6902a86bcbff6185e8b2030f071",
+  "probe_sha256": "935830d7f250ec30a7c2cf8f40c2acece649627fdcd4f37eb9440def96438449",
+  "builder_payload_bytes": 70799147,
+  "runtime_payload_bytes": 57821696
+}

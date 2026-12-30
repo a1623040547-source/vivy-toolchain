@@ -1,0 +1,30 @@
+// Local packaging experiment. The distinct application ID cannot replace Vivy.
+beforeProject { host ->
+    if (host != host.rootProject) return
+    host.pluginManager.withPlugin("com.android.application") {
+        host.androidComponents.finalizeDsl { android ->
+            if (!System.getenv("VIVY_OUT")?.endsWith("/host-size-probe") ||
+                    android.defaultConfig.applicationId != "app.vivy.android.dev")
+                throw new GradleException("Use an isolated Vivy host-size-probe build directory")
+            android.defaultConfig.applicationIdSuffix = ".sizeprobe"
+            def release = android.sourceSets.release
+            def payload = new File(System.getenv("VIVY_OUT"), "probe-input")
+            def assets = release.assets.srcDirs.toList()
+            def libraries = release.jniLibs.srcDirs.toList()
+            def prepare = host.tasks.register("stageSizeProbe", Sync) {
+                into payload
+                from(assets) {
+                    into "assets"
+                    exclude "kit.xz", "kit.id", "compiler.bin"
+                }
+                from(libraries) {
+                    into "jniLibs"
+                    exclude "**/libvivycore.so", "**/libaapt2.so", "**/libjrun.so"
+                }
+            }
+            release.assets.setSrcDirs([new File(payload, "assets")])
+            release.jniLibs.setSrcDirs([new File(payload, "jniLibs")])
+            host.tasks.named("preBuild").configure { dependsOn prepare }
+        }
+    }
+}

@@ -35,3 +35,11 @@ Give the Agent a dedicated local Git checkout with separate candidate worktrees.
 2. Compare one fixed project across builders, including resources, Git changes, signing identity, install and launch. Compare one conversation across runtimes including cancellation, callbacks and persisted task ownership.
 3. Upgrade each slot independently during active work. Interrupt activation and restore the prior selection. Verify host self-update excludes both components. Record signed sizes, installed storage, memory and cold/warm latency.
 4. Attempt locked builds of the runtime and builder inputs separately on an isolated phone. Record missing dependencies and the first failed step. A successful host build alone proves neither.
+
+## Signed host size experiment
+
+[Build 1216](https://github.com/a1623040547-source/Vivy/tree/29ca96a4f2326213f551c71b3f25e03e75f1921c) produced a 139,717,282-byte release and an 11,095,740-byte signed packaging probe. [Recorded comparison](1216-probe.json). Both include Git, signing and XZ libraries, source assets and notices. The probe omits the compiler bundle, its ID, compiler payload, AAPT2, JVM launcher and Codex executable.
+
+Use a clean checkout with both submodules and the same prepared official build inputs as the full build. Set `VIVY_OUT` to a fresh absolute path ending in `/host-size-probe`. Keep `VIVY_CODE=1216`. Add `-I /absolute/path/to/size-probe.gradle` to the normal Gradle `assembleRelease` invocation. With Android Build Tools on PATH, run `python3 verify_probe.py FULL.apk PROBE.apk`. The comparison checks both package IDs, signing certificates, version, ZIP integrity, exact entry removals, retained inputs and the 30 MB ceiling.
+
+Keep this experiment local. **Do not install or distribute the probe.** The suffix distinguishes it from a host update, but manifest authorities are shared. Startup without components, download size, installation, offline use, IPC, recovery and self-update require a functional provider implementation and separate device tests.
