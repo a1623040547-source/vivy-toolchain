@@ -76,7 +76,11 @@ def runtime_assets(source, archive):
     notices = Path(__file__).with_name("RUNTIME-NOTICES.txt").read_bytes()
     if hashlib.sha256(notices).hexdigest() != "de863c99c0791e7330f4a2aedf0ad53f1f2440085eafea98eb7d19cd9852738c":
         raise ValueError("Review the changed runtime notices")
-    return {"assets/nucleo-source.tar.gz": data, "assets/RUNTIME-NOTICES.txt": notices}
+    registry = Path(__file__).with_name("REGISTRY-NOTICES.txt").read_bytes()
+    if hashlib.sha256(registry).hexdigest() != "68621c9ca9e67f583e04b371090fcdc5bdfa54ea59986bfa29fe9e3db3bd65fa":
+        raise ValueError("Review the changed registry notices")
+    return {"assets/REGISTRY-NOTICES.txt": registry,
+            "assets/nucleo-source.tar.gz": data, "assets/RUNTIME-NOTICES.txt": notices}
 
 
 def build(source, name, files, key, folder, version, extra):

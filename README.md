@@ -48,7 +48,9 @@ Keep this experiment local. **Do not install or distribute the probe.** The suff
 
 Use the [unmodified nucleo archive](https://codeload.github.com/helix-editor/nucleo/tar.gz/4253de9faabb4e5c6d81d946a5e35a90f87347ee) from the Android port build cache as ARCHIVE. The runtime APK includes that entire source archive and RUNTIME-NOTICES.txt under assets. Open the APK as ZIP to retrieve both. Original licenses govern these materials. Older trials without the supplement cannot be reused as a verified runtime.
 
-The supplement covers the five Git sources and additional registry notices for the pinned ELF. See registry-review.tsv for the 75 crates missing package headings in the original notice bundle. MIT-text records a pinned upstream license. Apache-option-check-NOTICE still requires checking attribution files. Unresolved entries require source evidence or verified exclusion from distributed code. Development trials only. Do not publish binaries until these checks are complete.
+Run `python3.13 registry.py PORT_ROOT | cmp - REGISTRY-NOTICES.txt` in the offline Android port environment after sourcing its env.sh. The replay verifies the upstream lock, registry archives, declared licenses, available VCS revisions and Cargo graph. It includes openssl-src from the Android build, absent from the earlier tree. The packager checks the resulting asset before signing and after reopening the archive.
+
+[Registry review](registry-review.tsv) tracks 75 original gaps. Apache-crate-no-NOTICE means the locked crate archive has no standalone NOTICE file. It makes no claim about other upstream distributions. MIT-text identifies pinned license text. The build-only protoc packages and Inflector need generated-output review. The normal dependency debugserver-types still needs its MIT attribution and embedded schema provenance. Do not release binaries with unresolved obligations.
 
 ## Installed component trial
 
