@@ -79,7 +79,11 @@ def runtime_assets(source, archive):
     registry = Path(__file__).with_name("REGISTRY-NOTICES.txt").read_bytes()
     if hashlib.sha256(registry).hexdigest() != "68621c9ca9e67f583e04b371090fcdc5bdfa54ea59986bfa29fe9e3db3bd65fa":
         raise ValueError("Review the changed registry notices")
-    return {"assets/REGISTRY-NOTICES.txt": registry,
+    bindings = Path(__file__).with_name("BINDING-NOTICES.txt").read_bytes()
+    if hashlib.sha256(bindings).hexdigest() != "f27deab7993b94ea1881337a216f6653b90994b99d748fdf564c3c2bd277d9e6":
+        raise ValueError("Review the changed binding notices")
+    return {"assets/BINDING-NOTICES.txt": bindings,
+            "assets/REGISTRY-NOTICES.txt": registry,
             "assets/nucleo-source.tar.gz": data, "assets/RUNTIME-NOTICES.txt": notices}
 
 
