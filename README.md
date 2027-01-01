@@ -69,3 +69,31 @@ Trial 1220 retains compiler.bin for host packaging. The signed shell measures 11
 Call `ComponentCache.prepare(role, revision, bytes, sha256)` from a worker with a private cache directory and a host-trusted pin. This trial uses one process. Use a unique, immutable release per revision. The proposed release names are `builder-vN/builder.apk` and `runtime-vN/runtime.apk`. The cache resumes a partial file or restarts on HTTP 200. It rechecks length and digest before offline reuse. Only the verified cache path is returned. Installer consent, package identity checks, health checks and activation remain outside the cache.
 
 Run `javac --release 11 -d OUT delivery/*.java` then `java -cp OUT app.vivy.components.ComponentCacheTest`. The Android bench runs the same fixtures. They inject HTTP responses locally and never contact GitHub. This code is not yet wired into a production host.
+
+## ARM64 runtime v1
+
+Use the [Android port](https://github.com/a1623040547-source/Vivy/tree/ee08003d307fb2479e728c63cbc0063d67fbd5e2/port)
+with Codex f8cc658, Rust 1.101.0 and NDK r27d. Keep the unmodified port
+and its cached registry archives as BASE. In a fresh copy with the same prepared
+workspace, copy vendor/starlark-0.14.2 to starlark and run
+`git apply --no-index /path/to/runtime.patch`. The patch removes the unused
+DAP adapter and five dependencies. Starlark evaluation and inspection remain.
+
+Source src/port/env.sh in the copy. Run
+`bash src/port/release.sh codex-app-server --bin codex-app-server`, then
+`python3.13 /path/to/runtime_v1.py BASE . ARCHIVE OUT` with the nucleo
+archive described above. This produces an unsigned aligned APK. Its assets
+include the patch, third-party notices, the Rust library and NDK notices,
+and MPL sources. The upstream terms apply independently of this repository's license.
+Use the dedicated runtime signer outside the checkout. Verify the signed file
+on Android and pin its exact length, signer and digest in the host.
+
+## Builder inputs
+
+Run `python3 builder/verify.py SOURCE_DIR D8_JAR` on the five archives in
+builder/sources.lock and Build Tools 36.0.0 D8. Include both notice files
+in a future builder. Keep the source archives, Termux recipes and applicable
+build scripts available with the corresponding binaries. This check does
+not approve publication. Resolve relinking and the platform API input first.
+The [prebuilt SDK notice](https://android.googlesource.com/platform/prebuilts/sdk/+/8c36435476cbaea0a4170a327e55dd4775cd60b9/NOTICE)
+does not establish permission to redistribute the platform jar.

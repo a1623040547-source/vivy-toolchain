@@ -87,7 +87,7 @@ def runtime_assets(source, archive):
             "assets/nucleo-source.tar.gz": data, "assets/RUNTIME-NOTICES.txt": notices}
 
 
-def build(source, name, files, key, folder, version, extra):
+def assemble(source, name, files, folder, version, extra):
     package = package_id(name, version)
     manifest = folder / "AndroidManifest.xml"
     manifest.write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -97,7 +97,7 @@ def build(source, name, files, key, folder, version, extra):
         android:allowBackup="false"/>
 </manifest>''', encoding="utf-8")
     sdk = Path(os.environ["ANDROID_HOME"]) / "platforms/android-36/android.jar"
-    raw, aligned, signed = (folder / f"{name}{suffix}.apk" for suffix in ("-raw", "-aligned", ""))
+    raw, aligned = (folder / f"{name}{suffix}.apk" for suffix in ("-raw", "-aligned"))
     subprocess.run(["aapt2", "link", "-I", sdk, "--manifest", manifest, "-o", raw], check=True)
     with ZipFile(raw, "a") as apk:
         for path, data in extra.items():
@@ -108,6 +108,12 @@ def build(source, name, files, key, folder, version, extra):
             with source.open(path) as src, apk.open(info, "w") as dst:
                 shutil.copyfileobj(src, dst, 1024 * 1024)
     subprocess.run(["zipalign", "-P", "16", "4", raw, aligned], check=True)
+    return aligned
+
+
+def build(source, name, files, key, folder, version, extra):
+    aligned = assemble(source, name, files, folder, version, extra)
+    signed = folder / f"{name}.apk"
     subprocess.run(["apksigner", "sign", "--ks", key, "--ks-key-alias", "vivy",
                     "--ks-pass", "stdin", "--v1-signing-enabled", "false", "--v4-signing-enabled", "false",
                     "--out", signed, aligned], input=b"public-dev\n", check=True)
