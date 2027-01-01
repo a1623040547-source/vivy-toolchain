@@ -110,8 +110,21 @@ Use Python 3.13, JDK 17+, ASM 9.8 and a licensed local AAPT2. Each row of
 builder/probe/sources.tsv identifies a Gitiles signature file. Cache the
 base64-decoded response under its SHA-256. Obtain
 [android-all](https://repo.maven.apache.org/maven2/org/robolectric/android-all/16-robolectric-13921718-2/)
-and the Termux OpenJDK 17.0.21.1 jmods. Run
+and the Termux OpenJDK 17.0.21.1 jmods listed in `builder/probe/jmods.tsv`.
+Cache `supplements.tsv` by SHA-256 too. Decode Gitiles responses, extract
+java.base.jmod from the pinned Termux 21 package and keep Maven jars intact.
+NumericShaper.java is also present byte-for-byte in the locked JDK 17 source.
+Run
 `python3 builder/probe/platform_probe.py CACHE ANDROID_ALL JMOD_DIR ASM_JAR AAPT2 FRESH_DIR`.
-Output is a local experiment. It strips method bodies and filters overloads
-but lacks part of API 36, retains extra types and approximates generic bounds.
-It does not establish ABI equivalence or rights to distribute a builder.
+Compile `Surface.kt` with Kotlin `-no-jdk`, the generated jar and stdlib.
+For local comparison only, run
+`python3 builder/probe/compare.py PUBLIC_API_TXT PROBE_JAR ASM_JAR LOCAL_ANDROID_JAR`.
+Use the decoded AOSP android-16.0.0_r4 public API 36 text. Neither reference
+is a generator input. The comparison rejects member differences even with exact
+public type coverage. Overrides, inherited members and erased bounds require
+separate review. A match would not establish redistribution rights.
+
+Do not publish the probe. Keep OpenJDK source, exception notices, patches and
+build scripts with the corresponding versions. Check third-party contents of
+legacy jars and resources, and provide the applicable libiconv replacement or
+relink materials before approving distribution.

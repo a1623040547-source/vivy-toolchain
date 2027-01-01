@@ -1,0 +1,5 @@
+NumericShaper.java	b898b5b31a811020bf5dc02e9038d434e4a8741ee2aa57a74dc1a9933a6a9a3a	https://raw.githubusercontent.com/openjdk/jdk17u/jdk-17.0.12%2B7/src/java.desktop/share/classes/java/awt/font/NumericShaper.java
+se.java	c9f1bdc6a2ab5d85586e7e100121a1138bab7c171293d9cdd3ca885afd147af4	https://android.googlesource.com/platform/packages/modules/SdkExtensions/+/android-16.0.0_r4/java/android/os/ext/SdkExtensions.java?format=TEXT
+google.jar	84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb	https://repo.maven.apache.org/maven2/com/google/android/android/4.1.1.4/android-4.1.1.4.jar
+legacy.jar	5c68ab0a11d6f46e303505e75da62215f45b6a46ff7877441a31d527899359f9	https://repo.maven.apache.org/maven2/org/robolectric/android-all/4.4_r1-robolectric-r2/android-all-4.4_r1-robolectric-r2.jar
+base21	aa1c7a2901ac7df414323a87ff69bc8fb6049f924e5db10217338aeac12c2475	https://packages.termux.dev/apt/termux-main/pool/main/o/openjdk-21/openjdk-21_21.0.13.1_aarch64.deb#sha256=2cfd61fab6bdc76bc78030199f4b339aa641afd1ff3f21122a7ca018446a7a83!java.base.jmod

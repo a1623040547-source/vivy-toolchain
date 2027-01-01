@@ -3,3 +3,4 @@ protobuf.tar.gz https://codeload.github.com/protocolbuffers/protobuf/tar.gz/refs
 termux-packages.tar.gz https://codeload.github.com/termux/termux-packages/tar.gz/0acfaa796cd06db32c76901075bc1155e51bbd6a 06f3f50722d4d1e7b05ba1d5a4a4a8e0fd91202e3029253be6c8786ba79c9193 9791933 verify tree
 libiconv.tar.gz https://mirrors.kernel.org/gnu/libiconv/libiconv-1.19.1.tar.gz 9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab 5895620 verified
 jdk17u.tar.gz https://codeload.github.com/openjdk/jdk17u/tar.gz/refs/tags/jdk-17.0.21.1-ga e25ed894ac1c20173e52435d56bc3d44030e7a468a9fd12d184a097e3ebde752 108988393 verified
+jdk21u.tar.gz https://codeload.github.com/openjdk/jdk21u/tar.gz/refs/tags/jdk-21.0.13.1-ga 222ab0f4f790dc93fc244eca0bafaa60976154141cc77ccbd83e5012c6ce8b8d 114334463 verified

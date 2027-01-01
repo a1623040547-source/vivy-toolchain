@@ -39,13 +39,47 @@ def symbols(declarations):
             values = []
             for item in params.split(',') if params.strip() else []:
                 item = item.replace('...', '[]').strip()
-                if re.fullmatch('[A-Z](?:[0-9])?', item):
-                    item = bounds.get(item, 'java.lang.Object')
+                array = item[len(item.rstrip('[]')):]
+                base = item.removesuffix(array)
+                if re.fullmatch('[A-Z](?:[0-9])?|Params|Progress|Result', base):
+                    item = bounds.get(base, 'java.lang.Object') + array
                 if re.fullmatch(r'[A-Z]\w+(?:\[\])*', item):
                     item = 'java.lang.' + item
                 values.append(item)
             signatures.add(key+'('+','.join(values)+')')
     return names, signatures
+
+
+def checked(path, digest):
+    if sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError(f'Unverified input: {path}')
+    return path.resolve()
+
+
+def supplements(cache, path, allowed, members):
+    files = {}
+    for row in (HERE/'supplements.tsv').read_text().splitlines():
+        key, digest, url = row.split()
+        files[key] = checked(cache/digest, digest)
+    # The pinned module exposes these two methods and one constant in source.
+    ext = files['se.java'].read_text()
+    owner = 'android/os/ext/SdkExtensions'
+    allowed.add(owner)
+    for signature in ['getExtensionVersion(int)', 'getAllExtensionVersions()', 'AD_SERVICES']:
+        name = signature.split('(')[0]
+        if not re.search(r'public static [^;{]*? ' + name + r'[( ]', ext):
+            raise ValueError(name)
+        allowed.add(owner+' '+name)
+        if '(' in signature:
+            members.add(owner+' '+signature)
+    source = path/'NumericShaper.java'
+    source.write_bytes(files[source.name].read_bytes())
+    run(['javac','-proc:none','--patch-module',f'java.desktop={path}','-d',path,source],check=True)
+    with ZipFile(path/'numeric.jar','x') as out:
+        for name in ['NumericShaper','NumericShaper$Range']:
+            cls = 'java/awt/font/'+name+'.class'
+            out.writestr(cls,(path/cls).read_bytes())
+    return files['base21'], [path/'numeric.jar', files['google.jar'], files['legacy.jar']]
 
 
 def build(args):
@@ -58,20 +92,32 @@ def build(args):
         data = raw.decode()
         if 'android-14.0.0_r1' in url:
             data = re.search(r'^package android.graphics.pdf .*?^}', data, re.S | re.M).group()
+        if '/pdf/framework/api/' in url:
+            # Resolve the shared PDF surface on the actual class, never copy implementations.
+            shared = '\n'.join(line for line in data.splitlines()
+                               if 'enable_edit_pdf_' not in line and 'enable_get_top_pdf_' not in line)
+            data = shared + '\n' + shared.replace('PdfRendererPreV', 'PdfRenderer')
         names, sigs = symbols(data)
+        if 'android-10.0.0_r1' in url:
+            fallback = {'android/graphics/ColorMatrix'}
+            names = {x for x in names if x.split()[0] in fallback}
+            sigs = {x for x in sigs if x.split()[0] in fallback}
         allowed.update(names)
         members.update(sigs)
     if sha256(args.robo.read_bytes()).hexdigest() != ROBO:
         raise ValueError('Unexpected Robolectric build')
     path = args.output.resolve()
     path.mkdir()
+    base21, fallback = supplements(args.cache, path, allowed, members)
+    excluded = set((HERE/'unreleased.txt').read_text().splitlines())
+    allowed = {x for x in allowed if x.split()[0] not in excluded}
+    members = {x for x in members if x.split()[0] not in excluded}
     (path/'allow').write_text('\n'.join(sorted(allowed)))
     (path/'members').write_text('\n'.join(sorted(members)))
-    jmods = sorted(args.jmods.resolve().glob('java.*.jmod'))
-    if not jmods:
-        raise ValueError('Missing Java modules')
+    jmods = [checked(args.jmods/name, digest) for digest, name in
+             (line.split() for line in (HERE/'jmods.tsv').read_text().splitlines())]
     run(['javac','-cp',args.asm,'-d',path,HERE/'Trim.java'], check=True)
-    run(['java','-cp',str(path)+':'+str(args.asm.resolve()),'Trim',args.robo.resolve(),*jmods],
+    run(['java','-cp',str(path)+':'+str(args.asm.resolve()),'Trim',args.robo.resolve(),base21,*jmods,*fallback],
         check=True, cwd=path)
     with ZipFile(args.robo) as src, ZipFile(path/'resources.apk','x') as out:
         for name in src.namelist():

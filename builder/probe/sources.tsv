@@ -20,3 +20,11 @@ d48f6d49785c82ef868773132561d22feb37932f8e7b99fcc877769ffb752008	https://android
 2b772f1fa8257faf945dbb67081502303e9a6253d16038fc086596231bf5b6fb	https://android.googlesource.com/platform/packages/providers/MediaProvider/+/android-16.0.0_r4/apex/framework/api/current.txt?format=TEXT
 47f0e43030e1c5d8bac59c84273e4b94b0a61e079c5d4c82c17a5c661b83732f	https://android.googlesource.com/platform/packages/providers/MediaProvider/+/android-16.0.0_r4/pdf/framework/api/current.txt?format=TEXT
 620323adcc535ff7950256936d744a1ba4b97000f70bc40269f4d48c64acdd8d	https://android.googlesource.com/platform/packages/modules/IPsec/+/android-16.0.0_r4/api/current.txt?format=TEXT
+0c98c7406e32314c46d03bce5705bea3a31e519f4c98800bd70c81863560a57c	https://android.googlesource.com/platform/packages/modules/AdServices/+/android-16.0.0_r4/sdksandbox/framework/api/current.txt?format=TEXT
+63e4a3901e7b9d4cb882b6c2d10afa974c978d1fa51e811541d93f518edb6a0b	https://android.googlesource.com/platform/packages/modules/Connectivity/+/android-16.0.0_r4/Tethering/common/TetheringLib/api/current.txt?format=TEXT
+8566a11575783b83e85f28f03fe4edcfcf480d211c8dac0b754a06d169c693c2	https://android.googlesource.com/platform/packages/providers/MediaProvider/+/android-16.0.0_r4/photopicker/framework/api/current.txt?format=TEXT
+19336f46fdf90c65ba22a1bacc5cca627bed7c17971a31f75e77f08a9089a489	https://android.googlesource.com/platform/packages/modules/ConfigInfrastructure/+/android-16.0.0_r4/framework/api/current.txt?format=TEXT
+9aa75c065b1f80ebde77f0d72cfdf37539745f153831fb2eaefee43c8e8e66e5	https://android.googlesource.com/platform/packages/modules/Profiling/+/android-16.0.0_r4/framework/api/current.txt?format=TEXT
+0bcbd22011cea080a84794f61d0280e1c24629f5887b711d24ceef2801f61541	https://android.googlesource.com/platform/packages/modules/Connectivity/+/android-16.0.0_r4/Vcn/framework-b/api/current.txt?format=TEXT
+542d4115065177ec3872f4de3757d1d5607411c918ce433e0024713fd8009aee	https://android.googlesource.com/platform/frameworks/base/+/android-10.0.0_r1/api/current.txt?format=TEXT
+9c8ab62c5de5c0607fc0faf0b23599646569b11242d05a61e8befa06b0e9fda9	https://android.googlesource.com/platform/external/conscrypt/+/android-16.0.0_r4/api/public/current.txt?format=TEXT
