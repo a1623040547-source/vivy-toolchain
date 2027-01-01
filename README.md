@@ -170,3 +170,12 @@ checks the signed marker, displays Google's pinned terms and retrieves the
 original platform from Google only on acceptance. Never ship that cache.
 Run `python3 builder/test_device_platform.py`. The filter covers platform
 packaging only. It does not clear the other inputs for publication.
+
+For runtime attribution, run the offline export with both Gradle init scripts
+`services/mobile-builder/kit.gradle` and `builder/runtime_inputs.gradle`,
+tasks `inventoryBuilderRuntime exportMobileKit` and a fresh absolute
+`VIVY_RUNTIME_INPUTS` JSON path. Keep that file private. Run
+`python3 builder/runtime_inputs.py JSON UNCOMPRESSED_KIT_ZIP VIVY_KIT NEW_NOTICES_ZIP`.
+This checks the runtime lock separately from API jars. Compiler-generated classes
+require an exact rebuilt DEX match, the synthetic flag and a known owner.
+The resulting POM and notice inventory supplements the compiler materials.

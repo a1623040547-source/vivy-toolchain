@@ -1,0 +1,13 @@
+// Run on Vivy's pinned exportMobileKit checkout. Export metadata only, never credentials.
+gradle.projectsEvaluated {
+    def p = gradle.rootProject
+    p.tasks.register('inventoryBuilderRuntime') {
+        doLast {
+            def files = p.configurations.releaseRuntimeClasspath.resolvedConfiguration.resolvedArtifacts
+            def records = files.collect { entry ->
+                [coordinate:entry.moduleVersion.id.toString(), file:entry.file.absolutePath]
+            }
+            new File(System.getenv('VIVY_RUNTIME_INPUTS')).text = groovy.json.JsonOutput.toJson(records)
+        }
+    }
+}
