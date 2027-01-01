@@ -90,7 +90,7 @@ on Android and pin its exact length, signer and digest in the host.
 
 ## Builder inputs
 
-Run `python3 builder/verify.py SOURCE_DIR D8_JAR` on the five archives in
+Run `python3 builder/verify.py SOURCE_DIR D8_JAR` on the six archives in
 builder/sources.lock and Build Tools 36.0.0 D8. Include both notice files
 in a future builder. Keep the source archives, Termux recipes and applicable
 build scripts available with the corresponding binaries. This check does
@@ -135,7 +135,7 @@ the raw descriptor gate. Resolution does not prove dispatch or generic ABI
 compatibility. Review exclusions against each new source lock.
 
 To stage local review materials, run
-`python3 builder/source_kit.py stage SOURCES D8_JAR NEW_ZIP`.
+`python3 builder/source_kit.py stage SOURCES D8_JAR VIVY_CHECKOUT NEW_ZIP`.
 To substitute an arm64 libiconv build in the pinned unsigned compiler kit,
 run `python3 builder/source_kit.py replace KIT_ZIP LIBICONV_SO NEW_KIT_ZIP`.
 This does not sign an APK, alter host trust or test a replacement on Android.
@@ -160,3 +160,13 @@ place the launcher at jre/bin/java, provide the binary probe jar, Surface.kt
 and NetworkSurface.java. Build Check.jar with JDK 17 and Premain-Class Check.
 Run `sh compile.sh DIRECTORY` in that isolated environment. Check verifies
 the loaded library path in the current JVM before Kotlin compilation.
+
+### Device SDK trial
+
+Run `python3 builder/device_platform.py KIT.zip REVIEWED_SHA256 NEW_ASSETS` on a
+local, reviewed kit after libiconv replacement. Include all three staged assets
+in the signed trial builder. The Android 36 r02 platform is excluded. The host
+checks the signed marker, displays Google's pinned terms and retrieves the
+original platform from Google only on acceptance. Never ship that cache.
+Run `python3 builder/test_device_platform.py`. The filter covers platform
+packaging only. It does not clear the other inputs for publication.
