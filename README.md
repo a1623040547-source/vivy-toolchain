@@ -97,3 +97,21 @@ build scripts available with the corresponding binaries. This check does
 not approve publication. Resolve relinking and the platform API input first.
 The [prebuilt SDK notice](https://android.googlesource.com/platform/prebuilts/sdk/+/8c36435476cbaea0a4170a327e55dd4775cd60b9/NOTICE)
 does not establish permission to redistribute the platform jar.
+
+[Runtime v1](https://github.com/a1623040547-source/vivy-toolchain/releases/tag/runtime-v1)
+has a [reviewed pin](runtime-v1.json). Verify a public readback with
+`javac --release 11 -d OUT delivery/ComponentCache.java bench/ReleaseReadback.java`
+and `java -cp OUT app.vivy.components.ReleaseReadback RUNTIME 1 BYTES SHA256 FRESH_DIR`.
+Compare the certificate with the reviewed pin before installation.
+
+### Platform input experiment
+
+Use Python 3.13, JDK 17+, ASM 9.8 and a licensed local AAPT2. Each row of
+builder/probe/sources.tsv identifies a Gitiles signature file. Cache the
+base64-decoded response under its SHA-256. Obtain
+[android-all](https://repo.maven.apache.org/maven2/org/robolectric/android-all/16-robolectric-13921718-2/)
+and the Termux OpenJDK 17.0.21.1 jmods. Run
+`python3 builder/probe/platform_probe.py CACHE ANDROID_ALL JMOD_DIR ASM_JAR AAPT2 FRESH_DIR`.
+Output is a local experiment. It strips method bodies and filters overloads
+but lacks part of API 36, retains extra types and approximates generic bounds.
+It does not establish ABI equivalence or rights to distribute a builder.

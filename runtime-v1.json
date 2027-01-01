@@ -1,0 +1,15 @@
+{
+  "package": "app.vivy.components.runtime.v1",
+  "revision": 1,
+  "abi": "arm64-v8a",
+  "minSdk": 28,
+  "protocol": 1,
+  "asset": "runtime.apk",
+  "bytes": 63965808,
+  "sha256": "7deb1f8c58f30bf0de6078a43616341848f666cb3c270e41d03e8fd388e12b8c",
+  "signerSha256": "5c9436866c5373e9329e4c62e495826d7f7685835b691e0a042df62898767d55",
+  "elfSha256": "334844fe2d863eed2e468767c7ed36ec4d6bf3e99f96ad132de09bcb3710951c",
+  "codex": "f8cc658d4616a071489aa0d2d67a04b57cb20412",
+  "port": "ee08003d307fb2479e728c63cbc0063d67fbd5e2",
+  "packager": "9b2ac207fd6e36762971c26f28b6a47a8d8e3433"
+}
