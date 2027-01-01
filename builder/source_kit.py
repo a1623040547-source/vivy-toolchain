@@ -52,6 +52,8 @@ def stage(sources, d8, output):
         out.writestr('notices/libiconv/NOTICE', b'GNU libiconv 1.19.1, Copyright (C) 1999-2026 Free Software Foundation, Inc. LGPL 2.1 or later. See COPYING.LIB.\n')
         for name in ['sources.lock','NOTICE-AAPT2.txt','D8-LICENSE.txt']:
             out.write(here/name, name)
+        for f in sorted((here.parent/'bench/iconv').glob('*')):
+            out.write(f, 'bench/iconv/'+f.name)
         for f in [here/'source_kit.py',here/'verify.py',*sorted((here/'probe').glob('*'))]:
             if f.is_file() and f.suffix in {'.py','.java','.kt','.tsv','.txt'}:
                 out.write(f, 'builder/'+str(f.relative_to(here)), compress_type=ZIP_DEFLATED)

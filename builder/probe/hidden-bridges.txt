@@ -1,0 +1,12 @@
+android/app/ActivityOptions setPendingIntentBackgroundActivityStartMode(I)Landroid/app/ComponentOptions;
+android/companion/AssociationRequest$Builder build()Ljava/lang/Object;
+android/companion/BluetoothDeviceFilter$Builder build()Ljava/lang/Object;
+android/companion/BluetoothLeDeviceFilter$Builder build()Ljava/lang/Object;
+android/companion/ObservingDevicePresenceRequest$Builder build()Ljava/lang/Object;
+android/hardware/biometrics/BiometricPrompt$AuthenticationResult getCryptoObject()Landroid/hardware/biometrics/CryptoObject;
+android/net/wifi/WifiInfo makeCopy(J)Landroid/net/TransportInfo;
+android/text/SpannableString removeSpan(Ljava/lang/Object;I)V
+android/widget/CursorTreeAdapter convertToString(Landroid/database/Cursor;)Ljava/lang/CharSequence;
+java/nio/MappedByteBuffer compact()Ljava/nio/ByteBuffer;
+java/nio/MappedByteBuffer duplicate()Ljava/nio/ByteBuffer;
+java/nio/MappedByteBuffer slice()Ljava/nio/ByteBuffer;

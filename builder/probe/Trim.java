@@ -14,6 +14,12 @@ class Trim implements Opcodes {
    String[] parts=row.split(" ");
    extensions.computeIfAbsent(parts[0],key->new ArrayList<>()).add(parts);
   }
+  var modifiers=new HashMap<String,String>();
+  for(String row:Files.readAllLines(Path.of("modifiers"))){
+   String[] kv=row.split(" ",2);
+   modifiers.put(kv[1],kv[0]);
+  }
+  var hiddenBridges=new HashSet<>(Files.readAllLines(Path.of("hidden-bridges")));
   var declaredFields=new HashSet<>(Files.readAllLines(Path.of("fields")));
   var exclude=new HashSet<>(Files.readAllLines(Path.of("exclude")));
   members=new HashSet<>(Files.readAllLines(Path.of("members")));
@@ -56,6 +62,7 @@ class Trim implements Opcodes {
       public void visit(int v,int access,String n,String sig,String parent,String[] ifs){
        if(parent!=null&&!allow.contains(parent)){parent=hierarchy.visibleParent(parent);sig=null;}
        if(sig!=null)for(String i:ifs)if(!allow.contains(i))sig=sig.replace("L"+i+";","");
+       if(c.equals("android/annotation/FlaggedApi"))access&=~ACC_PUBLIC;
        w.visit(V17,access,n,sig,parent,Arrays.stream(ifs).filter(allow::contains).toArray(String[]::new));
       }
       public void visitInnerClass(String name,String owner,String simple,int access){
@@ -70,7 +77,17 @@ class Trim implements Opcodes {
        return null;
       }
       public MethodVisitor visitMethod(int a,String n,String d,String s,String[] ex){
-       if((a&5)==0 || exclude.contains(c+" "+n+d) || !allow.contains(c+" "+n))return null;
+       if((a&5)==0 || exclude.contains(c+" "+n+d))return null;
+       boolean erasedBridge=Boolean.getBoolean("probe.binary") && (a&ACC_BRIDGE)!=0 && (a&ACC_SYNTHETIC)!=0
+           && hierarchy.overrides(r,n,d,new HashSet<>());
+       String flags=modifiers.get(c+" "+n+d);
+       if(flags!=null){
+        a&=~(ACC_ABSTRACT|ACC_FINAL);
+        if(flags.equals("abstract"))a|=ACC_ABSTRACT;
+        if(flags.equals("final"))a|=ACC_FINAL;
+       }
+       if(d.endsWith(")Ljava/lang/AbstractStringBuilder;") ||
+           hiddenBridges.contains(c+" "+n+d))return null;
        for(String[] spec:extensions.getOrDefault(c,List.of())){
         if(n.equals(spec[2])&&spec[3].startsWith(d.substring(0,d.indexOf(')')+1))){
          if(!d.equals(spec[3]))return null;
@@ -81,7 +98,7 @@ class Trim implements Opcodes {
        Type[] types=Type.getArgumentTypes(d);
        int start=n.equals("<init>")&&enclosing!=null&&types.length>0&&types[0].equals(Type.getObjectType(enclosing))?1:0;
        for(int i=start;i<types.length;i++)params.add(types[i].getClassName().replace('$','.'));
-       if(!members.contains(params.toString()) || !methods.add(n+d))return null;
+       if((!erasedBridge && !members.contains(params.toString())) || !methods.add(n+d))return null;
        if(c.equals("java/util/concurrent/locks/AbstractQueuedLongSynchronizer")&&n.equals("<init>")&&d.equals("()V"))
         a=(a&~ACC_PUBLIC)|ACC_PROTECTED;
        MethodVisitor m=w.visitMethod(a,n,d,s,ex);

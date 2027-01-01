@@ -7,12 +7,14 @@ import org.objectweb.asm.*;
 final class Resolve implements Opcodes {
     record Member(int access, Object value) {}
     static final class Api extends ClassVisitor {
+        int classAccess;
         String name;
         String parent;
         String[] interfaces;
         final Map<String, Member> members = new HashMap<>();
         Api() { super(ASM9); }
         public void visit(int v, int flags, String n, String sig, String p, String[] i) {
+            classAccess = flags;
             name = n;
             parent = p;
             interfaces = i;
@@ -76,6 +78,10 @@ final class Resolve implements Opcodes {
                            ((m.access & ACC_PUBLIC) != 0 && (other.access & ACC_PUBLIC) == 0)) reason = "visibility";
                 else if (((other.access ^ m.access) & ACC_STATIC) != 0) reason = "static";
                 else if (field && !Objects.equals(m.value, other.value)) reason = "constant";
+                else if (!field && (other.access & ACC_ABSTRACT) != 0 && (m.access & ACC_ABSTRACT) == 0)
+                    reason = "abstract";
+                else if (!field && (other.access & ACC_FINAL) != 0 && (m.access & ACC_FINAL) == 0)
+                    reason = (api.classAccess & ACC_FINAL) == 0 ? "final" : "final-owner";
                 else if (!to.get(api.name).members.containsKey(key)) reason = "inherited";
                 else continue;
                 System.out.println(direction+"\t"+reason+"\t"+api.name+"\t"+key);

@@ -139,3 +139,24 @@ To stage local review materials, run
 To substitute an arm64 libiconv build in the pinned unsigned compiler kit,
 run `python3 builder/source_kit.py replace KIT_ZIP LIBICONV_SO NEW_KIT_ZIP`.
 This does not sign an APK, alter host trust or test a replacement on Android.
+
+Use `--binary` on the platform probe for the separate JVM surface including
+the package-private FlaggedApi annotation and NetworkSpecifier overrides.
+Run the source and binary checks independently. Neither result authorizes
+distribution. For a local compiler comparison, compile NetworkSurface.java
+with javac -source 8 -target 8 -bootclasspath using each input separately.
+Compare the class files, and verify external access to FlaggedApi is denied.
+
+Run `python3 builder/library_inputs.py KIT_ZIP MAVEN_CACHE --notices KOTLIN_ZIP NEW_ZIP`
+with the [JetBrains compiler release](https://github.com/JetBrains/kotlin/releases/tag/v2.2.21).
+This locks class and version-marker identities, extracts embedded notices
+and includes compiler licensing materials. It does not cover compiled
+Android resources, native code, source rights or generated DEX files.
+
+For an isolated arm64 developer test, run `sh bench/iconv/build.sh ARCHIVE NDK_BIN`
+in a fresh directory with absolute paths. Substitute the resulting library
+with source_kit.py. In the extracted test kit, restore compiler jar names,
+place the launcher at jre/bin/java, provide the binary probe jar, Surface.kt
+and NetworkSurface.java. Build Check.jar with JDK 17 and Premain-Class Check.
+Run `sh compile.sh DIRECTORY` in that isolated environment. Check verifies
+the loaded library path in the current JVM before Kotlin compilation.

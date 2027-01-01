@@ -34,6 +34,29 @@ final class Ancestors implements AutoCloseable, Opcodes {
         } catch (IOException ex) { throw new UncheckedIOException(ex); }
     }
 
+    boolean overrides(ClassReader child, String name, String desc, Set<String> visited) {
+        List<String> parents = new ArrayList<>(Arrays.asList(child.getInterfaces()));
+        if (child.getSuperName() != null) parents.add(child.getSuperName());
+        for (String owner : parents) {
+            if (!visited.add(owner)) continue;
+            ClassReader parent = read(owner);
+            if (parent == null) continue;
+            if (allow.contains(owner + " " + name)) {
+                boolean[] declared = { false };
+                visit(parent, new ClassVisitor(ASM9) {
+                    public MethodVisitor visitMethod(int flags, String n, String d, String sig, String[] ex) {
+                        if ((flags & (ACC_PUBLIC | ACC_PROTECTED)) != 0 && name.equals(n) && desc.equals(d))
+                            declared[0] = true;
+                        return null;
+                    }
+                });
+                if (declared[0]) return true;
+            }
+            if (overrides(parent, name, desc, visited)) return true;
+        }
+        return false;
+    }
+
     String visibleParent(String parent) {
         while (parent != null && !allow.contains(parent)) {
             ClassReader reader = read(parent);

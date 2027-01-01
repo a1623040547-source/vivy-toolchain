@@ -1,0 +1,18 @@
+java/lang/invoke/MethodHandle asType(Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;	method public java.lang.invoke.MethodHandle asType(java.lang.invoke.MethodType);
+java/lang/reflect/Executable getParameterCount()I	method public int getParameterCount();
+java/util/jar/Pack200$Packer addPropertyChangeListener(Ljava/beans/PropertyChangeListener;)V	method @Deprecated public default void addPropertyChangeListener(java.beans.PropertyChangeListener);
+java/util/jar/Pack200$Packer removePropertyChangeListener(Ljava/beans/PropertyChangeListener;)V	method @Deprecated public default void removePropertyChangeListener(java.beans.PropertyChangeListener);
+java/util/jar/Pack200$Unpacker addPropertyChangeListener(Ljava/beans/PropertyChangeListener;)V	method @Deprecated public default void addPropertyChangeListener(java.beans.PropertyChangeListener);
+java/util/jar/Pack200$Unpacker removePropertyChangeListener(Ljava/beans/PropertyChangeListener;)V	method @Deprecated public default void removePropertyChangeListener(java.beans.PropertyChangeListener);
+java/lang/invoke/VarHandle coordinateTypes()Ljava/util/List;	method public final java.util.List<java.lang.Class<?>> coordinateTypes();
+java/lang/invoke/VarHandle isAccessModeSupported(Ljava/lang/invoke/VarHandle$AccessMode;)Z	method public final boolean isAccessModeSupported(java.lang.invoke.VarHandle.AccessMode);
+java/lang/invoke/VarHandle toMethodHandle(Ljava/lang/invoke/VarHandle$AccessMode;)Ljava/lang/invoke/MethodHandle;	method public final java.lang.invoke.MethodHandle toMethodHandle(java.lang.invoke.VarHandle.AccessMode);
+java/lang/invoke/VarHandle varType()Ljava/lang/Class;	method public final Class<?> varType();
+java/nio/file/Path endsWith(Ljava/lang/String;)Z	method public boolean endsWith(String);
+java/nio/file/Path iterator()Ljava/util/Iterator;	method public java.util.Iterator<java.nio.file.Path> iterator();
+java/nio/file/Path resolve(Ljava/lang/String;)Ljava/nio/file/Path;	method public java.nio.file.Path resolve(String);
+java/nio/file/Path resolveSibling(Ljava/lang/String;)Ljava/nio/file/Path;	method public java.nio.file.Path resolveSibling(String);
+java/nio/file/Path resolveSibling(Ljava/nio/file/Path;)Ljava/nio/file/Path;	method public java.nio.file.Path resolveSibling(java.nio.file.Path);
+java/nio/file/Path startsWith(Ljava/lang/String;)Z	method public boolean startsWith(String);
+java/nio/file/Path toFile()Ljava/io/File;	method public java.io.File toFile();
+javax/net/ssl/SSLSession getPeerCertificateChain()[Ljavax/security/cert/X509Certificate;	method public javax.security.cert.X509Certificate[] getPeerCertificateChain() throws javax.net.ssl.SSLPeerUnverifiedException;

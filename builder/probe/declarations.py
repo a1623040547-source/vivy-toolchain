@@ -35,3 +35,21 @@ def compile_extensions(root, cache):
         d = result if kind == 'field' else '(' + args + ')' + result
         rows.append(f'{owner} {access} {name} {d}')
     return '\n'.join(rows)
+
+
+def modifiers(root, cache):
+    rows = []
+    digest, = [s.split()[0] for s in (root/'sources.tsv').read_text().splitlines() if s.startswith('55b2da1de9f0')]
+    source = (cache/digest).read_text()
+    for row in (root/'modifiers.tsv').read_text().splitlines():
+        key, line = row.split('\t')
+        package, cls = key.split()[0].rsplit('/', 1)
+        block = source.split('package '+package.replace('/', '.')+' {', 1)[1].split('\n}', 1)[0]
+        head, body = re.split(r'^  ([^ ].*?(?:class|interface) '+re.escape(cls.replace('$','.')) +
+                              r'\b[^\n]*\{)\n', block, flags=re.M)[1:3]
+        if '    '+line not in body.split('\n  }', 1)[0].splitlines():
+            raise ValueError(row)
+        abstract = ' interface ' in head and ' default ' not in line
+        flag = 'abstract' if abstract else 'final' if ' final ' in line else 'concrete'
+        rows.append(flag+' '+key)
+    return '\n'.join(rows)

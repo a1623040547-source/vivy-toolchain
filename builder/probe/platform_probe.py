@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from subprocess import run
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED, ZipInfo
-from declarations import compile_extensions
+from declarations import compile_extensions, modifiers
 import argparse
 import re
 
@@ -87,6 +87,22 @@ def supplements(cache, path, allowed, members):
     return files['base21'], [path/'numeric.jar', files['google.jar'], files['legacy.jar']]
 
 
+def binary_surface(allowed, members):
+    # Additional JVM entries present in the API 36 compiler, absent from current.txt.
+    # Trim resolves only actual definitions from the pinned android-all input.
+    flag = 'android/annotation/FlaggedApi'
+    allowed.update({flag, flag+' value'})
+    members.add(flag+' value()')
+    for cls in ['EthernetNetworkSpecifier', 'L2capNetworkSpecifier',
+                'wifi/WifiNetworkSpecifier', 'wifi/aware/WifiAwareNetworkSpecifier']:
+        owner = 'android/net/'+cls
+        allowed.add(owner+' canBeSatisfiedBy')
+        members.add(owner+' canBeSatisfiedBy(android.net.NetworkSpecifier)')
+        if cls in {'L2capNetworkSpecifier', 'wifi/WifiNetworkSpecifier'}:
+            allowed.add(owner+' redact')
+            members.add(owner+' redact()')
+
+
 def build(args):
     allowed, members, fields = set(), set(), {'android/os/ext/SdkExtensions AD_SERVICES'}
     for row in (HERE/'sources.tsv').read_text().splitlines():
@@ -119,15 +135,19 @@ def build(args):
     excluded = set((HERE/'unreleased.txt').read_text().splitlines())
     allowed = {x for x in allowed if x.split()[0] not in excluded}
     members = {x for x in members if x.split()[0] not in excluded}
+    (path/'hidden-bridges').write_bytes((HERE/'hidden-bridges.txt').read_bytes())
     (path/'exclude').write_bytes((HERE/'unreleased-members.txt').read_bytes())
+    (path/"modifiers").write_text(modifiers(HERE, args.cache))
     (path/'extensions').write_text(compile_extensions(HERE, args.cache))
+    if args.binary:
+        binary_surface(allowed, members)
     (path/'allow').write_text('\n'.join(sorted(allowed)))
     (path/'fields').write_text('\n'.join(sorted(fields & allowed)))
     (path/'members').write_text('\n'.join(sorted(members)))
     jmods = [checked(args.jmods/name, digest) for digest, name in
              (line.split() for line in (HERE/'jmods.tsv').read_text().splitlines())]
     run(['javac','-cp',args.asm,'-d',path,HERE/'Trim.java',HERE/'Ancestors.java'], check=True)
-    run(['java','-cp',str(path)+':'+str(args.asm.resolve()),'Trim',args.robo.resolve(),base21,*jmods,*fallback],
+    run(['java','-Dprobe.binary='+str(args.binary).lower(),'-cp',str(path)+':'+str(args.asm.resolve()),'Trim',args.robo.resolve(),base21,*jmods,*fallback],
         check=True, cwd=path)
     with ZipFile(args.robo) as src, ZipFile(path/'resources.apk','x') as out:
         for name in src.namelist():
@@ -149,4 +169,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['cache','robo','jmods','asm','aapt2','output']:
         parser.add_argument(name,type=Path)
+    parser.add_argument("--binary", action="store_true", help="Probe API 36 JVM-only declarations separately")
     build(parser.parse_args())
