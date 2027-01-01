@@ -128,3 +128,14 @@ Do not publish the probe. Keep OpenJDK source, exception notices, patches and
 build scripts with the corresponding versions. Check third-party contents of
 legacy jars and resources, and provide the applicable libiconv replacement or
 relink materials before approving distribution.
+
+The local comparison resolves fields and methods through the public hierarchy
+and reports bridge, access and constant differences separately. It retains
+the raw descriptor gate. Resolution does not prove dispatch or generic ABI
+compatibility. Review exclusions against each new source lock.
+
+To stage local review materials, run
+`python3 builder/source_kit.py stage SOURCES D8_JAR NEW_ZIP`.
+To substitute an arm64 libiconv build in the pinned unsigned compiler kit,
+run `python3 builder/source_kit.py replace KIT_ZIP LIBICONV_SO NEW_KIT_ZIP`.
+This does not sign an APK, alter host trust or test a replacement on Android.

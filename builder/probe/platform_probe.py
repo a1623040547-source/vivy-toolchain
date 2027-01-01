@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from subprocess import run
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED, ZipInfo
+from declarations import compile_extensions
 import argparse
 import re
 
@@ -10,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROBO = 'ead18e465e8a4c2b93a59d7d7a68c1830f3cd8f1b6bcdfd96f45d658ba979ce3'
 
 
-def symbols(declarations):
+def symbols(declarations, fields=None):
     names, signatures = set(), set()
     for line in declarations.splitlines():
         if line.startswith('package '):
@@ -23,9 +24,13 @@ def symbols(declarations):
                 names.update({cls+' values', cls+' valueOf'})
                 signatures.update({cls+' values()', cls+' valueOf(java.lang.String)'})
         elif line.startswith(('    field ', '    enum_constant ')):
-            names.add(cls+' '+line.split(' = ')[0].rstrip(';').split()[-1])
+            key = cls+' '+line.split(' = ')[0].rstrip(';').split()[-1]
+            names.add(key)
+            if fields is not None:
+                fields.add(key)
         elif line.startswith(('    method ', '    ctor ')):
-            decl = line.split(') default ')[0] + ')'
+            local_bounds = bounds | dict(re.findall(r'(?:<|, )([A-Z]) extends ([\w.]+)', line))
+            decl = re.sub(r'"(?:\\.|[^"\\])*"', '""', line).split(') default ')[0] + ')'
             for _ in range(5):
                 decl = re.sub(r'@[\w.]+\((?:[^()]|\([^()]*\))*\)', '', decl)
                 decl = re.sub(r'<[^<>]*>', '', decl)
@@ -41,8 +46,8 @@ def symbols(declarations):
                 item = item.replace('...', '[]').strip()
                 array = item[len(item.rstrip('[]')):]
                 base = item.removesuffix(array)
-                if re.fullmatch('[A-Z](?:[0-9])?|Params|Progress|Result', base):
-                    item = bounds.get(base, 'java.lang.Object') + array
+                if re.fullmatch('[A-Z](?:[0-9])?|Params|Progress|Result|KeyType|ValueType|T_CONS', base):
+                    item = local_bounds.get(base, 'java.lang.Object') + array
                 if re.fullmatch(r'[A-Z]\w+(?:\[\])*', item):
                     item = 'java.lang.' + item
                 values.append(item)
@@ -83,7 +88,7 @@ def supplements(cache, path, allowed, members):
 
 
 def build(args):
-    allowed, members = set(), set()
+    allowed, members, fields = set(), set(), {'android/os/ext/SdkExtensions AD_SERVICES'}
     for row in (HERE/'sources.tsv').read_text().splitlines():
         digest, url = row.split()
         raw = (args.cache/digest).read_bytes()
@@ -97,11 +102,13 @@ def build(args):
             shared = '\n'.join(line for line in data.splitlines()
                                if 'enable_edit_pdf_' not in line and 'enable_get_top_pdf_' not in line)
             data = shared + '\n' + shared.replace('PdfRendererPreV', 'PdfRenderer')
-        names, sigs = symbols(data)
+        local_fields = set()
+        names, sigs = symbols(data, local_fields)
         if 'android-10.0.0_r1' in url:
             fallback = {'android/graphics/ColorMatrix'}
             names = {x for x in names if x.split()[0] in fallback}
             sigs = {x for x in sigs if x.split()[0] in fallback}
+        fields.update(names & local_fields)
         allowed.update(names)
         members.update(sigs)
     if sha256(args.robo.read_bytes()).hexdigest() != ROBO:
@@ -112,11 +119,14 @@ def build(args):
     excluded = set((HERE/'unreleased.txt').read_text().splitlines())
     allowed = {x for x in allowed if x.split()[0] not in excluded}
     members = {x for x in members if x.split()[0] not in excluded}
+    (path/'exclude').write_bytes((HERE/'unreleased-members.txt').read_bytes())
+    (path/'extensions').write_text(compile_extensions(HERE, args.cache))
     (path/'allow').write_text('\n'.join(sorted(allowed)))
+    (path/'fields').write_text('\n'.join(sorted(fields & allowed)))
     (path/'members').write_text('\n'.join(sorted(members)))
     jmods = [checked(args.jmods/name, digest) for digest, name in
              (line.split() for line in (HERE/'jmods.tsv').read_text().splitlines())]
-    run(['javac','-cp',args.asm,'-d',path,HERE/'Trim.java'], check=True)
+    run(['javac','-cp',args.asm,'-d',path,HERE/'Trim.java',HERE/'Ancestors.java'], check=True)
     run(['java','-cp',str(path)+':'+str(args.asm.resolve()),'Trim',args.robo.resolve(),base21,*jmods,*fallback],
         check=True, cwd=path)
     with ZipFile(args.robo) as src, ZipFile(path/'resources.apk','x') as out:

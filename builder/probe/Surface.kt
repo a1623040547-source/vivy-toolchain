@@ -22,3 +22,17 @@ fun surface(pdf: PdfRenderer, engine: SSLEngine, values: SequencedCollection<Str
     values.reversed().first
     job.state() == Future.State.SUCCESS
 }
+
+fun recovered(canvas: android.graphics.RecordingCanvas, parcel: android.os.Parcel,
+              context: android.content.Context) {
+    canvas.drawColor(0)
+    android.net.rtp.AudioGroup(context)
+    parcel.writeTypedArray(arrayOf(android.os.Bundle()), 0)
+    context.resources.getIdentifier("title", "string", "example.org")
+    check(java.util.zip.ZipEntry.CENATT > 0)
+    java.lang.SecurityManager().checkSystemClipboardAccess()
+}
+
+fun link(buffer: java.nio.MappedByteBuffer, day: java.time.LocalDate,
+         method: java.lang.reflect.Executable): List<Any> =
+    listOf(buffer.clear(), day.era, method.isAnnotationPresent(Deprecated::class.java))

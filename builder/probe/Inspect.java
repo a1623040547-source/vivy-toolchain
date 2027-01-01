@@ -5,7 +5,7 @@ import org.objectweb.asm.*;
 
 /** Compare declarations only. A missing declaration may be inherited. */
 final class Inspect extends ClassVisitor {
-    private String owner;
+    private String owner, outer;
     private final boolean descriptors;
 
     Inspect(boolean descriptors) {
@@ -16,7 +16,11 @@ final class Inspect extends ClassVisitor {
 
     public void visit(int v, int access, String name, String sig, String parent, String[] interfaces) {
         owner = name;
+        outer = null;
         surface.add(name);
+    }
+    public void visitInnerClass(String name, String enclosing, String simple, int flags) {
+        if (name.equals(owner) && (flags & Opcodes.ACC_STATIC) == 0) outer = enclosing;
     }
     public FieldVisitor visitField(int access, String name, String desc, String sig, Object value) {
         if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0)
@@ -26,7 +30,11 @@ final class Inspect extends ClassVisitor {
     public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] thrown) {
         if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED)) != 0) {
             StringJoiner args = new StringJoiner(",", owner + " " + name + "(", ")");
-            for (Type t : Type.getArgumentTypes(desc)) args.add(t.getClassName().replace('$', '.'));
+            Type[] types = Type.getArgumentTypes(desc);
+            int start = name.equals("<init>") && outer != null && types.length > 0
+                && types[0].equals(Type.getObjectType(outer)) ? 1 : 0;
+            for (int i = start; i < types.length; i++)
+                args.add(types[i].getClassName().replace('$', '.'));
             surface.add(descriptors ? owner + " " + name + desc : args.toString());
         }
         return null;

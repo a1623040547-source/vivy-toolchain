@@ -1,4 +1,5 @@
 """Read only a local public API reference. Never package the reference."""
+from collections import Counter
 from pathlib import Path
 from subprocess import check_output, run
 from tempfile import TemporaryDirectory
@@ -13,9 +14,13 @@ def compare(reference, jar, asm, local_sdk=None):
     declarations = checked(reference, REFERENCE).read_text()
     names, signatures = symbols(declarations)
     with TemporaryDirectory() as out:
-        run(['javac', '-cp', asm, '-d', out, HERE/'Inspect.java'], check=True)
+        run(['javac', '-cp', asm, '-d', out, HERE/'Inspect.java', HERE/'Resolve.java'], check=True)
         lines = check_output(['java', '-cp', f'{out}:{asm}', 'Inspect', jar], text=True)
         if local_sdk:
+            report = check_output(['java', '-cp', f'{out}:{asm}', 'Resolve', local_sdk, jar], text=True)
+            counts = Counter(tuple(line.split('\t')[:2]) for line in report.splitlines())
+            for category, count in sorted(counts.items()):
+                print(*category, count)
             def abi(source):
                 data = check_output(['java', '-cp', f'{out}:{asm}', 'Inspect', source, 'abi'], text=True)
                 return {x for x in data.splitlines() if ' ' in x and ' <clinit>' not in x}
@@ -32,7 +37,7 @@ def compare(reference, jar, asm, local_sdk=None):
     if classes != emitted:
         raise SystemExit('Type mismatch')
     if methods != signatures or (local_sdk and expected != provided):
-        raise SystemExit('Method keys differ. This is not a release candidate.')
+        raise SystemExit('Member comparison failed. This is not a release candidate.')
 
 
 if __name__ == '__main__':
