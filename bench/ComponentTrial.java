@@ -28,6 +28,35 @@ public final class ComponentTrial extends Instrumentation {
             Class<?> inputs = loader.loadClass("app.vivy.android.ComponentInputs");
             File runtime = (File) run(inputs,null,"runtime",new Class<?>[]{Context.class},ctx);
             data.putString("runtime",runtime.getAbsolutePath());
+            if (!runtime.getAbsolutePath().contains("app.vivy.components.runtime."))throw new Exception("Wrong runtime");
+            File root=Files.createTempDirectory(ctx.getCacheDir().toPath(),"isolated-init").toFile();
+            ProcessBuilder pb=new ProcessBuilder(runtime.getPath(),"--listen","stdio://").directory(root);
+            pb.environment().clear();
+            for(String k:new String[]{"HOME","CODEX_HOME","TMPDIR"})pb.environment().put(k,root.getPath());
+            pb.environment().put("PATH","/system/bin");
+            pb.redirectErrorStream(true);
+            java.lang.Process proc=pb.start();
+            try {
+                java.io.PrintWriter send=new java.io.PrintWriter(proc.getOutputStream(),true);
+                java.io.BufferedReader rx=new java.io.BufferedReader(new java.io.InputStreamReader(proc.getInputStream()));
+                send.println("{\"id\":1,\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"vivy\",\"version\":\"1\"},\"capabilities\":{\"experimentalApi\":true}}}");
+                long end=android.os.SystemClock.elapsedRealtime()+15000;
+                String reply="";
+                while(android.os.SystemClock.elapsedRealtime()<end) {
+                    if(!rx.ready()){if(!proc.isAlive())break;Thread.sleep(30);continue;}
+                    String line=rx.readLine(); if(line==null)break;
+                    reply=line;
+                    if(!line.startsWith("{"))continue;
+                    org.json.JSONObject msg=new org.json.JSONObject(line);
+                    if(msg.optInt("id")!=1)continue;
+                    String ua=msg.getJSONObject("result").getString("userAgent");
+                    if(ua.isEmpty())throw new Exception("No user agent");
+                    send.println("{\"method\":\"initialized\"}");
+                    data.putString("initialized",ua);
+                    break;
+                }
+                if(!data.containsKey("initialized"))throw new Exception("Initialize failed: "+reply);
+            }finally{proc.destroy();}
             Class<?> engine = loader.loadClass("app.vivy.android.Engine");
             Class<?> progress = loader.loadClass(engine.getName()+"$Progress");
             Object listener = Proxy.newProxyInstance(loader,new Class<?>[]{progress},(obj,m,args) -> null);
@@ -35,10 +64,12 @@ public final class ComponentTrial extends Instrumentation {
             constructor.setAccessible(true);
             File job = Files.createTempDirectory(ctx.getCacheDir().toPath(),"builder-trial").toFile();
             Object e = constructor.newInstance(ctx,listener,job);
+            run(engine,e,"resolveTools",new Class<?>[]{});
             Field bin = engine.getDeclaredField("bin");
             bin.setAccessible(true);
             File dir = (File) bin.get(e);
             data.putString("builder",dir.getAbsolutePath());
+            if(!dir.getAbsolutePath().contains("app.vivy.components.builder."))throw new Exception("Wrong builder");
             if (!runtime.canExecute() || !new File(dir,"libjrun.so").canExecute()) throw new Exception("Missing component");
             String sdk = run(engine,e,"tools",new Class<?>[]{})+"/android/android.jar";
             File values = new File(job,"res/values");

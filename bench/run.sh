@@ -26,3 +26,4 @@ grep -q 'dexBytes=' result.log
 grep -q 'resourceBytes=' result.log
 grep -q 'packedBytes=' result.log
 grep -q 'cacheChecks=passed' result.log
+grep -q 'initialized=' result.log
