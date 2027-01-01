@@ -1,0 +1,26 @@
+Use the attached upstream tarballs with their original notices. The source
+for the Termux packages includes recipes, patches and build infrastructure
+at 0acfaa796cd06db32c76901075bc1155e51bbd6a. In that tree follow the
+upstream build-package.sh instructions for aarch64 openjdk-17. Seed the
+source cache with jdk17u.tar.gz (jdk-17.0.21.1-ga). See sources.lock and
+recipes/openjdk-17/build.sh. Use the included Android build tools source
+with its upstream submodule revisions for AAPT2. The exact input package
+digests for reproducing the headless image are in arm64.lock.json.
+
+From the included Vivy revision use services/mobile-builder/arm64.py with
+--cache CACHE --out BIN --bin NDK_BIN --jlink JDK17/bin/jlink. Use absolute
+paths, NDK r27d and JDK 17.0.20.1. This relinks libandroid-spawn, selects
+JRE modules and filters native files. Use launch-build.sh BIN/jre BIN with
+CC set to NDK_BIN/aarch64-linux-android28-clang. The launcher calls JLI.
+
+To rebuild or replace libiconv, use bench/iconv/build.sh source/libiconv.tar.gz
+NDK_BIN in an empty folder, with absolute paths. Edit the extracted source
+as needed and rebuild with make. The shipped build runs llvm-strip
+--strip-debug on lib/.libs/libiconv.so. Extract assets/kit.xz from builder.apk.
+Run python3 builder/relink.py kit.xz /path/to/libiconv.so NEW_DIRECTORY.
+This restores the original image with the replacement dynamic library.
+Use the JRE with the matching ARM64 launcher and LD_LIBRARY_PATH pointing
+to jre/lib and jre/lib/server. For a private build, package the new assets
+with the same native libraries and sign your own builder and host with
+matching new pins. Do not overwrite the official package or change trust
+in a running host. No release signing secret is needed for relinking.

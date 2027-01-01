@@ -1,0 +1,16 @@
+{
+  "package": "app.vivy.components.builder.v1",
+  "revision": 1,
+  "abi": "arm64-v8a",
+  "minSdk": 28,
+  "protocol": 1,
+  "asset": "builder.apk",
+  "bytes": 73127642,
+  "sha256": "21a5fd55d28e75fc1c05d2d1a867c49ae0fc536f1e0f1e7942ceba245cfa2d9f",
+  "signerSha256": "8115e0883fc8674c54593b165e4d829ec2c5262557c5d44702221e5678f85761",
+  "source": "builder-source.zip",
+  "sourceBytes": 246756411,
+  "sourceSha256": "ce446d5e84babd1bdce679241841c38b8d085320cba9202fe92b73b9b1dffb9f",
+  "platform": "platform-36_r02",
+  "kit": "d42cc2bbc036355e50e768e42819cd20d7d1c9a4de8ea880a60a78baf8c573e5"
+}

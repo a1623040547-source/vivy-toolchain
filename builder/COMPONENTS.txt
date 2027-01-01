@@ -1,0 +1,28 @@
+Vivy ARM64 builder v1
+
+This APK is a collection of independently licensed programs. The Vivy
+license in LICENSE.Vivy applies to the Vivy launcher and project scripts.
+Third-party programs, source and notices retain their own terms. Nothing
+in the project license restricts rights in those independent materials.
+
+OpenJDK 17.0.21.1 (Termux), GPLv2 with the Classpath exception where marked.
+The headless jlink image omits desktop libraries. Its original module notices
+are under jre/legal in kit.xz. See also notices/jdk17u. The JLI launcher is
+a separate executable. AAPT2 16.0.0.4-4 and bundled native dependencies:
+see NOTICE-AAPT2.txt. Android spawn was relinked for 16 KiB pages.
+
+This package uses GNU libiconv 1.19.1 as a separate shared library.
+Copyright (C) 1999-2026 Free Software Foundation, Inc.
+LGPL 2.1 or later. See notices/libiconv/COPYING.LIB. You may modify the
+library and debug those modifications. The corresponding source and build
+scripts for OpenJDK and libiconv accompany builder.apk as builder-source.zip:
+https://github.com/a1623040547-source/vivy-toolchain/releases/download/builder-v1/builder-source.zip
+See REBUILD.txt for local replacement. There is no warranty.
+
+D8 from Android Build Tools 36.0.0: D8-LICENSE.txt.
+apksig 8.13.2: apksig-LICENSE.txt.
+XZ for Java 1.10, The XZ for Java authors and contributors, 0BSD.
+Kotlin 2.2.21 and compiler inputs: compiler-notices.zip.
+AndroidX and runtime classpath: runtime-notices.zip.
+Google's Android platform is not included. The device fetches it from
+Google for local builds only after license review and acceptance.
